@@ -66,10 +66,20 @@ const MODULES = [
     name:  "C 语言",
     path:  "c/",
     group: "编程基础",
-    desc:  "C 语言学习手册：从基础语法到指针与内存，按阶段学习并记录进度。",
-    tags:  ["基础语法", "指针与内存", "进度追踪"],
+    desc:  "从认识 C 语言到指针、动态内存和工程实践的 7 阶段学习路径，配有代码实践、闪卡自测和学习记录。",
+    tags:  ["7 个阶段", "指针与内存", "代码实践"],
     icon:  "C",
     color: "#2E8B57",
+  },
+  {
+    name:  "数据结构与计算机组成原理",
+    path:  "dsco/",
+    group: "计算机基础",
+    desc:  "数据结构与计算机组成原理的学习程序，按知识点学习并记录进度。",
+    tags:  ["数据结构", "计算机组成原理"],
+    icon:  "DS",
+    color: "#D64545",
+    badge: "新",
   },
   {
     name:  "机器学习与深度学习",
@@ -313,26 +323,30 @@ const SITE = {
     margin: 0;
     font-size: 16.5px;
     line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .badge {
-    position: absolute;
-    top: 14px; right: 14px;
-    padding: 1px 8px;
-    font-size: 11.5px;
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 11px;
     font-weight: 600;
-    border-radius: 6px;
+    line-height: 17px;
+    vertical-align: 1px;
+    border-radius: 5px;
     color: var(--c-ink);
     background: color-mix(in srgb, var(--c) 12%, transparent);
   }
+  .group .badge:first-child { margin-left: 0; }
   .card p {
     margin: 0 0 14px;
     font-size: 14px;
     color: var(--muted);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -557,16 +571,15 @@ const SITE = {
     if (Array.from(m.icon).length > 1) icon.classList.add("small");
     icon.setAttribute("aria-hidden", "true");
     var meta = el("div", "meta");
-    if (m.group) meta.appendChild(el("div", "group", m.group));
+    if (m.group || m.badge) {
+      var line = el("div", "group", m.group || "");
+      if (m.badge) line.appendChild(el("span", "badge", m.badge));
+      meta.appendChild(line);
+    }
     meta.appendChild(el("h2", null, m.name));
     top.appendChild(icon);
     top.appendChild(meta);
     a.appendChild(top);
-
-    if (m.badge) {
-      a.appendChild(el("span", "badge", m.badge));
-      top.style.paddingRight = (Array.from(m.badge).length * 12 + 28) + "px";
-    }
     if (m.desc) a.appendChild(el("p", null, m.desc));
 
     if (m.tags.length) {
