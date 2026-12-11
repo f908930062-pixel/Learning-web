@@ -27,11 +27,23 @@
      tags   关键词标签，例如 ["线性代数", "概率论"]       （可选）
      icon   图标：一两个字、符号或 emoji，例如 "Σ"       （可选，不填就用名称第一个字）
      color  主题色，例如 "#1F5FA8"                     （可选，不填自动分配）
+     glow   背景光晕的颜色，例如 "#F5B82E"              （可选，不填就和 color 一样）
      badge  角标，例如 "新" 或 "建设中"                  （可选）
 
    模块显示顺序 = 这里的排列顺序。
+   每个模块都会在页面背景里自动加一处同色调的渐变光晕，不用另外设置。
    ========================================================================== */
 const MODULES = [
+  {
+    name:  "高等数学",
+    path:  "gaoshu/",
+    group: "数学基础",
+    desc:  "高等数学知识点学习地图，记录已经掌握和还要补的内容。",
+    tags:  ["高等数学", "学习地图"],
+    icon:  "∫",
+    color: "#7B4FD0",
+    badge: "新",
+  },
   {
     name:  "线性代数与概率论",
     path:  "math-lp/",
@@ -40,6 +52,17 @@ const MODULES = [
     tags:  ["线性代数", "概率论", "进度追踪"],
     icon:  "Σ",
     color: "#1F5FA8",
+  },
+  {
+    name:  "Python 编程",
+    path:  "python/",
+    group: "编程基础",
+    desc:  "从基础语法到数据分析的 7 阶段学习路径，配有代码练习、在线演练场和闪卡自测。",
+    tags:  ["7 个阶段", "代码练习", "在线运行"],
+    icon:  "Py",
+    color: "#D9822B",
+    glow:  "#F5B82E",
+    badge: "新",
   },
   {
     name:  "机器学习与深度学习",
@@ -73,17 +96,12 @@ const SITE = {
 </script>
 
 <style>
-  /* ---------- 背景颜色：想换色调就改这里 ----------
-     --bg      底色
-     --glow-1  左上角的光晕
-     --glow-2  右上角的光晕
-     --glow-3  右下角的光晕
-     --dots    背景小圆点的颜色（不想要圆点就改成 transparent） */
+  /* ---------- 背景底色 ----------
+     --bg    底色
+     --dots  背景小圆点的颜色（不想要圆点就改成 transparent）
+     彩色光晕由上面 MODULES 里每个模块的颜色自动生成。 */
   :root {
     --bg: #eaeef6;
-    --glow-1: rgba(47, 111, 214, .26);
-    --glow-2: rgba(214, 36, 106, .17);
-    --glow-3: rgba(30, 154, 168, .22);
     --dots: rgba(27, 32, 40, .07);
 
     --card: rgba(255, 255, 255, .78);
@@ -98,9 +116,6 @@ const SITE = {
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0c0e13;
-      --glow-1: rgba(64, 120, 230, .22);
-      --glow-2: rgba(214, 36, 106, .14);
-      --glow-3: rgba(30, 154, 168, .16);
       --dots: rgba(255, 255, 255, .05);
 
       --card: rgba(24, 28, 36, .72);
@@ -114,7 +129,7 @@ const SITE = {
     }
   }
 
-  /* 背景层：底色 + 三处柔和光晕 + 淡淡的点阵，固定不随页面滚动 */
+  /* 背景层：底色 + 各模块颜色的柔和光晕（由脚本生成）+ 淡淡的点阵，固定不随页面滚动 */
   body::before,
   body::after {
     content: "";
@@ -123,13 +138,7 @@ const SITE = {
     z-index: -1;
     pointer-events: none;
   }
-  body::before {
-    background:
-      radial-gradient(55% 50% at 0% 0%,    var(--glow-1), transparent 70%),
-      radial-gradient(45% 45% at 100% 5%,  var(--glow-2), transparent 70%),
-      radial-gradient(55% 55% at 85% 100%, var(--glow-3), transparent 70%),
-      var(--bg);
-  }
+  body::before { background: var(--bg); }
   body::after {
     background-image: radial-gradient(var(--dots) 1px, transparent 1.2px);
     background-size: 22px 22px;
@@ -432,6 +441,7 @@ const SITE = {
     }
     var name = String(m.name);
     var icon = m.icon ? String(m.icon) : Array.from(name)[0];
+    var color = m.color || PALETTE[i % PALETTE.length];
     list.push({
       name:  name,
       path:  String(m.path),
@@ -439,10 +449,46 @@ const SITE = {
       group: m.group ? String(m.group) : "",
       tags:  Array.isArray(m.tags) ? m.tags.map(String) : [],
       icon:  icon,
-      color: m.color || PALETTE[i % PALETTE.length],
+      color: color,
+      glow:  m.glow || color,
       badge: m.badge ? String(m.badge) : "",
     });
   });
+
+  /* 背景光晕：每个模块一处，按顺序分布在页面四周 */
+  (function makeGlows() {
+    function hexToRgb(h) {
+      var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h).trim());
+      if (!m) return null;
+      var s = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+      var n = parseInt(s, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    /* 光晕位置（横向%, 纵向%）：左上、右上、左下、右下、右中、左中、上中、下中 */
+    var SPOTS = [[0, 0], [100, 0], [0, 100], [100, 100], [100, 50], [0, 50], [50, 0], [50, 100]];
+    var size = list.length <= 4 ? 55 : 48;
+    var light = [], dark = [];
+    list.forEach(function (m, i) {
+      var rgb = hexToRgb(m.glow);
+      if (!rgb) return;
+      /* 浅色（比如黄色）看起来更淡，自动给高一点的浓度 */
+      var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+      var a = 0.20 + 0.22 * lum;
+      var p = SPOTS[i % SPOTS.length];
+      function g(alpha) {
+        return "radial-gradient(" + size + "% " + size + "% at " + p[0] + "% " + p[1] + "%, rgba(" +
+               rgb.join(",") + "," + alpha.toFixed(3) + "), transparent 70%)";
+      }
+      light.push(g(a));
+      dark.push(g(a * 0.55));
+    });
+    if (!light.length) return;
+    var st = document.createElement("style");
+    st.textContent =
+      "body::before{background:" + light.join(",") + ",var(--bg);}" +
+      "@media (prefers-color-scheme: dark){body::before{background:" + dark.join(",") + ",var(--bg);}}";
+    document.head.appendChild(st);
+  })();
 
   /* 网站信息 */
   var site = (typeof SITE === "object" && SITE) || {};
