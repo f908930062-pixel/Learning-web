@@ -70,7 +70,6 @@ const MODULES = [
     tags:  ["基础语法", "指针与内存", "进度追踪"],
     icon:  "C",
     color: "#2E8B57",
-    badge: "新",
   },
   {
     name:  "机器学习与深度学习",
@@ -547,7 +546,10 @@ const SITE = {
 
   function card(m) {
     var a = el("a", "card");
-    a.href = m.path;
+    /* 在电脑上直接双击打开首页时（file:// 地址），浏览器不会自动打开文件夹里的 index.html，
+       所以本地预览时补上文件名；放到网站上时保持简洁的文件夹地址 */
+    var isLocal = location.protocol === "file:";
+    a.href = (isLocal && /\/$/.test(m.path)) ? m.path + "index.html" : m.path;
     a.style.setProperty("--c", m.color);
 
     var top = el("div", "card-top");
