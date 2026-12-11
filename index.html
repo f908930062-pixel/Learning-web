@@ -3,98 +3,548 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>学习主页</title>
+<title>学习主页 · 文硕</title>
+<meta name="description" content="文硕的自学空间：各个学习模块的地图与进度追踪。">
+<meta property="og:title" content="学习主页 · 文硕">
+<meta property="og:description" content="文硕的自学空间：各个学习模块的地图与进度追踪。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F5FA8'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='PingFang SC,Microsoft YaHei,sans-serif' font-weight='700'%3E学%3C/text%3E%3C/svg%3E">
+
+<script>
+/* ==========================================================================
+   ★★★ 在这里添加 / 修改学习模块 ★★★
+
+   每个模块是一段 { ... }。添加新模块：复制任意一段，粘贴到列表里，改掉内容即可。
+   注意：每段后面要有英文逗号 ,  文字要用英文双引号 " " 包起来。
+
+   字段说明：
+     name   模块名称                                  （必填）
+     path   模块所在文件夹，以 / 结尾，例如 "math-lp/"   （必填）
+     desc   一句话简介                                （可选）
+     group  分类名称，相同分类会归到同一个筛选按钮下       （可选）
+     tags   关键词标签，例如 ["线性代数", "概率论"]       （可选）
+     icon   图标：一两个字、符号或 emoji，例如 "Σ"       （可选，不填就用名称第一个字）
+     color  主题色，例如 "#1F5FA8"                     （可选，不填自动分配）
+     badge  角标，例如 "新" 或 "建设中"                  （可选）
+
+   模块显示顺序 = 这里的排列顺序。
+   ========================================================================== */
+const MODULES = [
+  {
+    name:  "线性代数与概率论",
+    path:  "math-lp/",
+    group: "数学基础",
+    desc:  "知识点学习地图，记录已经掌握和还要补的内容。",
+    tags:  ["线性代数", "概率论", "进度追踪"],
+    icon:  "Σ",
+    color: "#1F5FA8",
+  },
+  {
+    name:  "机器学习与深度学习",
+    path:  "ml/",
+    group: "人工智能",
+    desc:  "面向情感分析方向的学习路径，配有代码实践、闪卡自测和学习热力图。",
+    tags:  ["情感分析方向", "代码实践", "闪卡自测"],
+    icon:  "AI",
+    color: "#C2185B",
+  },
+  {
+    name:  "Fedora Linux",
+    path:  "Fedora/",
+    group: "系统与工具",
+    desc:  "基于 Fedora 45 的上手指南，按章节学习，读完一节标记一节。",
+    tags:  ["Fedora 45", "Linux 入门"],
+    icon:  ">_",
+    color: "#1E8A9A",
+  },
+
+  // ↓ 新模块复制上面任意一段，粘贴到这里 ↓
+
+];
+
+/* 网站信息（一般不用改） */
+const SITE = {
+  title:  "学习主页",
+  lead:   "自学地图与进度记录。选一个模块，继续上次的学习。",
+  author: "文硕",
+};
+</script>
+
 <style>
+  /* ---------- 背景颜色：想换色调就改这里 ----------
+     --bg      底色
+     --glow-1  左上角的光晕
+     --glow-2  右上角的光晕
+     --glow-3  右下角的光晕
+     --dots    背景小圆点的颜色（不想要圆点就改成 transparent） */
   :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --text: #1f2328;
-    --muted: #656d76;
-    --border: #d8dee4;
-    --accent: #5b4fd6;
+    --bg: #eaeef6;
+    --glow-1: rgba(47, 111, 214, .26);
+    --glow-2: rgba(214, 36, 106, .17);
+    --glow-3: rgba(30, 154, 168, .22);
+    --dots: rgba(27, 32, 40, .07);
+
+    --card: rgba(255, 255, 255, .78);
+    --text: #1b2028;
+    --muted: #5a6370;
+    --faint: #848d98;
+    --border: rgba(27, 32, 40, .09);
+    --chip: rgba(255, 255, 255, .7);
+    --shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(30,50,90,.06);
+    --shadow-hover: 0 2px 4px rgba(16,24,40,.06), 0 14px 34px rgba(30,50,90,.12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --text: #e6e8eb;
-      --muted: #9aa3ad;
-      --border: #2a2f38;
-      --accent: #9d93ff;
+      --bg: #0c0e13;
+      --glow-1: rgba(64, 120, 230, .22);
+      --glow-2: rgba(214, 36, 106, .14);
+      --glow-3: rgba(30, 154, 168, .16);
+      --dots: rgba(255, 255, 255, .05);
+
+      --card: rgba(24, 28, 36, .72);
+      --text: #e7e9ec;
+      --muted: #a3abb5;
+      --faint: #79828d;
+      --border: rgba(255, 255, 255, .08);
+      --chip: rgba(24, 28, 36, .6);
+      --shadow: none;
+      --shadow-hover: 0 14px 34px rgba(0,0,0,.4);
     }
   }
+
+  /* 背景层：底色 + 三处柔和光晕 + 淡淡的点阵，固定不随页面滚动 */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  body::before {
+    background:
+      radial-gradient(55% 50% at 0% 0%,    var(--glow-1), transparent 70%),
+      radial-gradient(45% 45% at 100% 5%,  var(--glow-2), transparent 70%),
+      radial-gradient(55% 55% at 85% 100%, var(--glow-3), transparent 70%),
+      var(--bg);
+  }
+  body::after {
+    background-image: radial-gradient(var(--dots) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 60%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 60%, transparent 100%);
+  }
+
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  main { width: 100%; max-width: 720px; }
-  h1 { font-size: 28px; margin: 0 0 6px; }
-  .sub { color: var(--muted); margin: 0 0 32px; }
-  .grid { display: grid; gap: 14px; }
-  a.card {
+  .wrap {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  /* ---------- 顶部 ---------- */
+  header { padding-top: 72px; padding-bottom: 28px; }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 4.5vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -.01em;
+  }
+  .lead { margin: 0; font-size: 15.5px; color: var(--muted); }
+
+  /* ---------- 工具栏：搜索 + 分类 ---------- */
+  .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    padding: 20px 22px;
+    gap: 12px 16px;
+    margin-bottom: 22px;
+  }
+  .search {
+    position: relative;
+    flex: 0 1 280px;
+    min-width: 200px;
+  }
+  .search svg {
+    position: absolute;
+    left: 12px; top: 50%;
+    width: 16px; height: 16px;
+    transform: translateY(-50%);
+    color: var(--faint);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search input:focus {
+    border-color: #5b8def;
+    box-shadow: 0 0 0 3px rgba(91,141,239,.18);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    height: 32px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--muted);
+    background: var(--chip);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .15s, background .15s, border-color .15s;
+  }
+  .chip:hover { color: var(--text); }
+  .chip[aria-pressed="true"] {
+    color: #fff;
+    background: var(--text);
+    border-color: var(--text);
+  }
+  @media (prefers-color-scheme: dark) {
+    .chip[aria-pressed="true"] { color: var(--bg); }
+  }
+  .count { margin-left: auto; font-size: 13px; color: var(--faint); }
+
+  /* ---------- 模块网格 ---------- */
+  main { flex: 1; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    --c: #5b8def;
+    --c-ink: color-mix(in srgb, var(--c) 82%, var(--text));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 196px;
+    padding: 20px 20px 18px;
+    background: var(--card);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+            backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
     color: inherit;
     text-decoration: none;
-    transition: border-color .15s, transform .15s;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
-  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  @media (prefers-color-scheme: dark) {
+    .card { --c-ink: color-mix(in srgb, var(--c) 60%, #ffffff); }
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: color-mix(in srgb, var(--c) 40%, var(--border));
+  }
+  .card:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--c) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
   .icon {
     flex: none;
-    width: 44px; height: 44px;
-    border-radius: 10px;
-    display: grid; place-items: center;
-    font-size: 22px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 19px;
+    color: #fff;
+    background: var(--c);
+    letter-spacing: -.02em;
   }
-  .title { font-weight: 600; font-size: 17px; }
-  .desc { color: var(--muted); font-size: 14px; margin-top: 3px; }
-  .arrow { margin-left: auto; color: var(--muted); font-size: 20px; }
+  .icon.small { font-size: 14px; }
+  .meta { min-width: 0; }
+  .group {
+    font-size: 12px;
+    color: var(--faint);
+    line-height: 1.3;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    padding: 1px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    color: var(--c-ink);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+  }
+  .card p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 1px 9px;
+    font-size: 12px;
+    border-radius: 999px;
+    color: var(--c-ink);
+    background: color-mix(in srgb, var(--c) 10%, transparent);
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    padding: 48px 0;
+    text-align: center;
+    color: var(--faint);
+    font-size: 14px;
+  }
+
+  /* ---------- 说明与页脚 ---------- */
+  .note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 26px 0 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--chip);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .note svg { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--faint); }
+  footer {
+    padding-top: 52px;
+    padding-bottom: 32px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--faint);
+  }
+  footer .sep { margin: 0 .5em; opacity: .6; }
+  footer strong { color: var(--muted); font-weight: 600; }
+
+  @media (max-width: 600px) {
+    header { padding-top: 48px; padding-bottom: 20px; }
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .search { flex: 1 1 100%; }
+    .count { display: none; }
+    .card { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .card:hover { transform: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>学习主页</h1>
-  <p class="sub">选择一个学习程序开始</p>
-  <div class="grid">
-    <a class="card" href="math-lp/">
-      <div class="icon">∑</div>
-      <div>
-        <div class="title">线性代数与概率论</div>
-        <div class="desc">学习地图与进度追踪</div>
-      </div>
-      <span class="arrow">›</span>
-    </a>
-    <a class="card" href="ml/">
-      <div class="icon">🧠</div>
-      <div>
-        <div class="title">机器学习与深度学习</div>
-        <div class="desc">学习手册与进度追踪</div>
-      </div>
-      <span class="arrow">›</span>
-    </a>
-    <a class="card" href="Fedora/">
-      <div class="icon">🐧</div>
-      <div>
-        <div class="title">Fedora Linux</div>
-        <div class="desc">学习指南</div>
-      </div>
-      <span class="arrow">›</span>
-    </a>
+
+<header class="wrap">
+  <h1 id="site-title">学习主页</h1>
+  <p class="lead" id="site-lead"></p>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索模块、标签…" autocomplete="off" aria-label="搜索模块">
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+    <span class="count" id="count"></span>
   </div>
+
+  <div class="grid" id="grid"></div>
+
+  <noscript>
+    <p class="empty">请开启浏览器的 JavaScript 以显示学习模块。</p>
+  </noscript>
+
+  <p class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <span>学习进度只保存在你当前使用的浏览器里，每位访问者的进度各自独立、互不影响。换设备或清除浏览器数据后，进度不会跟过去。</span>
+  </p>
 </main>
+
+<footer class="wrap">
+  制作人<span class="sep">·</span><strong id="site-author">文硕</strong>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 没有指定 color 时自动分配的颜色 */
+  var PALETTE = ["#1F5FA8", "#C2185B", "#1E8A9A", "#7B4FD0", "#D9822B", "#2E8B57", "#B23A48", "#3F6FD8"];
+
+  /* 整理配置：去掉缺少必填字段的项，补上默认值 */
+  var list = [];
+  (Array.isArray(MODULES) ? MODULES : []).forEach(function (m, i) {
+    if (!m || !m.name || !m.path) {
+      console.warn("模块配置缺少 name 或 path，已跳过：", m);
+      return;
+    }
+    var name = String(m.name);
+    var icon = m.icon ? String(m.icon) : Array.from(name)[0];
+    list.push({
+      name:  name,
+      path:  String(m.path),
+      desc:  m.desc ? String(m.desc) : "",
+      group: m.group ? String(m.group) : "",
+      tags:  Array.isArray(m.tags) ? m.tags.map(String) : [],
+      icon:  icon,
+      color: m.color || PALETTE[i % PALETTE.length],
+      badge: m.badge ? String(m.badge) : "",
+    });
+  });
+
+  /* 网站信息 */
+  var site = (typeof SITE === "object" && SITE) || {};
+  if (site.title) {
+    document.getElementById("site-title").textContent = site.title;
+  }
+  document.getElementById("site-lead").textContent = site.lead || "";
+  if (site.author) {
+    document.getElementById("site-author").textContent = site.author;
+    document.title = (site.title || "学习主页") + " · " + site.author;
+  }
+
+  var grid  = document.getElementById("grid");
+  var chips = document.getElementById("chips");
+  var count = document.getElementById("count");
+  var q     = document.getElementById("q");
+
+  /* 分类按钮：只有出现两个及以上分类时才显示 */
+  var groups = [];
+  list.forEach(function (m) {
+    if (m.group && groups.indexOf(m.group) === -1) groups.push(m.group);
+  });
+  var current = "";
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderChips() {
+    chips.innerHTML = "";
+    if (groups.length < 2) { chips.hidden = true; return; }
+    ["全部"].concat(groups).forEach(function (g) {
+      var value = g === "全部" ? "" : g;
+      var b = el("button", "chip", g);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(value === current));
+      b.addEventListener("click", function () {
+        current = value;
+        renderChips();
+        renderGrid();
+      });
+      chips.appendChild(b);
+    });
+  }
+
+  function card(m) {
+    var a = el("a", "card");
+    a.href = m.path;
+    a.style.setProperty("--c", m.color);
+
+    var top = el("div", "card-top");
+    var icon = el("div", "icon", m.icon);
+    if (Array.from(m.icon).length > 1) icon.classList.add("small");
+    icon.setAttribute("aria-hidden", "true");
+    var meta = el("div", "meta");
+    if (m.group) meta.appendChild(el("div", "group", m.group));
+    meta.appendChild(el("h2", null, m.name));
+    top.appendChild(icon);
+    top.appendChild(meta);
+    a.appendChild(top);
+
+    if (m.badge) {
+      a.appendChild(el("span", "badge", m.badge));
+      top.style.paddingRight = (Array.from(m.badge).length * 12 + 28) + "px";
+    }
+    if (m.desc) a.appendChild(el("p", null, m.desc));
+
+    if (m.tags.length) {
+      var ul = el("ul", "tags");
+      m.tags.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+      a.appendChild(ul);
+    }
+    return a;
+  }
+
+  function renderGrid() {
+    var kw = q.value.trim().toLowerCase();
+    var shown = list.filter(function (m) {
+      if (current && m.group !== current) return false;
+      if (!kw) return true;
+      var hay = [m.name, m.desc, m.group].concat(m.tags).join(" ").toLowerCase();
+      return hay.indexOf(kw) !== -1;
+    });
+
+    grid.innerHTML = "";
+    if (!shown.length) {
+      grid.appendChild(el("div", "empty", list.length ? "没有找到相关模块" : "还没有添加模块"));
+    } else {
+      shown.forEach(function (m) { grid.appendChild(card(m)); });
+    }
+    count.textContent = (shown.length === list.length)
+      ? "共 " + list.length + " 个模块"
+      : "显示 " + shown.length + " / " + list.length + " 个模块";
+  }
+
+  q.addEventListener("input", renderGrid);
+  renderChips();
+  renderGrid();
+})();
+</script>
 </body>
 </html>
